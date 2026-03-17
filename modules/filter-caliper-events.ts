@@ -20,17 +20,36 @@ export default async function (
     );
   }
 
-  const valorFiltro = body?.data?.properties?.eventType;
+  const rootType = body?.type;
+  const rootAction = body?.action;
 
-  const permitidos = [
-    "login",
-    "course_access",
-    "assignment_submission"
-  ];
+  const dataEvent = Array.isArray(body?.data) ? body.data[0] : undefined;
+  const dataType = dataEvent?.type;
+  const dataAction = dataEvent?.action;
 
-  if (!permitidos.includes(valorFiltro)) {
+  const esLogin =
+    rootType === "SessionEvent" &&
+    rootAction === "LoggedIn";
+
+  const esAccesoCurso =
+    rootType === "ViewEvent" &&
+    rootAction === "Viewed";
+
+  const esEntregaTarea =
+    dataType === "AssignableEvent" &&
+    dataAction === "Completed";
+
+  const permitido = esLogin || esAccesoCurso || esEntregaTarea;
+
+  if (!permitido) {
     return new Response(null, { status: 204 });
   }
 
-  return request;
+  const headers = new Headers(request.headers);
+  headers.set("content-type", "application/json");
+
+  return new ZuploRequest(request, {
+    headers,
+    body: JSON.stringify(body)
+  });
 }
