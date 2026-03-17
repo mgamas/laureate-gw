@@ -1,13 +1,12 @@
 {
   "policies": [
     {
+      "name": "filter-caliper-events",
+      "policyType": "custom-code-inbound",
       "handler": {
-        "export": "MockApiInboundPolicy",
-        "module": "$import(@zuplo/runtime)",
-        "options": {}
-      },
-      "name": "mock-api-inbound",
-      "policyType": "mock-api-inbound"
+        "export": "default",
+        "module": "$import(./modules/filter-caliper-events)"
+      }
     }
   ]
 }
